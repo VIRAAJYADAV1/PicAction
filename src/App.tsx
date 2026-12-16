@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, Cpu, ExternalLink, Eye, Headphones, Lock, Mail, MessageCircle, ShieldAlert, ShieldCheck, Snowflake, X, Zap } from 'lucide-react';
+import { Check, Copy, Cpu, ExternalLink, Eye, FileCheck2, Headphones, Lock, Mail, MessageCircle, Scale, ShieldAlert, ShieldCheck, Snowflake, X, Zap } from 'lucide-react';
 import type { ExtractedData, PicItem, ScreenshotCategory } from './types';
 import { extractByCategory } from './engine/classifier';
 import { processPicActionClientSide } from './engine/ocr';
@@ -38,6 +38,7 @@ export function App() {
   const [activeFilter, setActiveFilter] = useState<BatchFilter>('all');
   const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [pasteToast, setPasteToast] = useState<string | null>(null);
 
@@ -529,6 +530,31 @@ export function App() {
           </div>
         </div>
 
+        <div className="legal-bar">
+          <div className="legal-bar__links">
+            <button
+              type="button"
+              className="legal-link-btn"
+              onClick={() => setLegalModal('terms')}
+            >
+              <Scale size={13} />
+              Terms &amp; Conditions
+            </button>
+            <span className="owner-credit__sep">•</span>
+            <button
+              type="button"
+              className="legal-link-btn"
+              onClick={() => setLegalModal('privacy')}
+            >
+              <FileCheck2 size={13} />
+              Privacy Policy
+            </button>
+          </div>
+          <p className="legal-bar__note">
+            100% client-side processing — screenshots never leave your device. Verify payment recipients before transacting.
+          </p>
+        </div>
+
         <div className="owner-credit">
           <span className="owner-credit__made">
             <IndiaFlagIcon size={14} />
@@ -611,6 +637,118 @@ export function App() {
                   </a>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {legalModal && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setLegalModal(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={legalModal === 'terms' ? 'Terms and Conditions' : 'Privacy Policy'}
+        >
+          <div className="legal-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="support-modal__header">
+              <div className="support-modal__title">
+                {legalModal === 'terms' ? <Scale size={18} /> : <FileCheck2 size={18} />}
+                <h3>{legalModal === 'terms' ? 'Terms & Conditions' : 'Privacy Policy'}</h3>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setLegalModal(null)}
+                aria-label="Close legal dialog"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="legal-modal__tabs">
+              <button
+                type="button"
+                className={`chip-btn ${legalModal === 'terms' ? 'chip-btn--active' : ''}`}
+                onClick={() => setLegalModal('terms')}
+              >
+                Terms &amp; Conditions
+              </button>
+              <button
+                type="button"
+                className={`chip-btn ${legalModal === 'privacy' ? 'chip-btn--active' : ''}`}
+                onClick={() => setLegalModal('privacy')}
+              >
+                Privacy Policy
+              </button>
+            </div>
+
+            <div className="legal-modal__body">
+              {legalModal === 'terms' ? (
+                <>
+                  <div className="legal-clause">
+                    <h4>1. Local Client-Side Service</h4>
+                    <p>
+                      PicAction AI runs OCR extraction, Privacy Shield blurring, Scam Shield pattern checks, and action generation 100% locally inside your web browser.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>2. Advisory Security Shields</h4>
+                    <p>
+                      Scam Shield and Privacy Shield are assistive safety layers. You remain responsible for verifying UPI IDs, payment links, bank details, and extracted figures before completing any financial transaction.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>3. Acceptable Use</h4>
+                    <p>
+                      You may use PicAction AI for lawful personal, academic, and business productivity (expense CSVs, calendar events, code fixes, and WhatsApp message drafts). Unlawful surveillance, harassment, or impersonation is strictly prohibited.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>4. No Liability &amp; As-Is Output</h4>
+                    <p>
+                      OCR accuracy depends on image clarity. Extracted dates, amounts, code patches, and replies are provided &ldquo;as is&rdquo;; always review generated outputs before sending or exporting.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>5. Ownership &amp; Support</h4>
+                    <p>
+                      PicAction AI is owned by <strong>VIRAAJ YADAV</strong> (Made in India). For questions, reach Team Support via WhatsApp Chat or <strong>{SUPPORT_EMAIL}</strong>.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="legal-clause">
+                    <h4>Zero Server Uploads</h4>
+                    <p>
+                      Screenshots uploaded, dragged, or pasted into PicAction AI are processed strictly in browser memory (URL.createObjectURL &amp; HTML5 Canvas). No images or OCR text are transmitted to external servers.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>Automatic Sensitive Data Redaction</h4>
+                    <p>
+                      When Privacy Shield is enabled, account numbers, card numbers, phone numbers, and passwords/secrets are blurred on-canvas and masked before generating actions or WhatsApp replies.
+                    </p>
+                  </div>
+                  <div className="legal-clause">
+                    <h4>No Tracking or Hidden Storage</h4>
+                    <p>
+                      PicAction AI requires no sign-up, no external API keys, and does not sell or retain your documents. Clearing or refreshing the page removes all in-memory items immediately.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="legal-modal__footer">
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => setLegalModal(null)}
+              >
+                I Understand
+              </button>
             </div>
           </div>
         </div>
