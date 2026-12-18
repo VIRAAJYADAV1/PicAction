@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, Cpu, ExternalLink, Eye, FileCheck2, Headphones, Lock, Mail, MessageCircle, Scale, ShieldAlert, ShieldCheck, Snowflake, X, Zap } from 'lucide-react';
+import { BadgeCheck, Check, Copy, Cpu, ExternalLink, Eye, FileCheck2, Headphones, Lock, Mail, MessageCircle, Moon, Scale, ShieldAlert, ShieldCheck, Snowflake, Sun, X, Zap } from 'lucide-react';
 import type { ExtractedData, PicItem, ScreenshotCategory } from './types';
 import { extractByCategory } from './engine/classifier';
 import { processPicActionClientSide } from './engine/ocr';
@@ -33,8 +33,17 @@ const IndiaFlagIcon: React.FC<{ size?: number }> = ({ size = 18 }) => {
 
 export function App() {
   const [items, setItems] = useState<PicItem[]>([]);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('picaction_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
   const [privacyShieldEnabled, setPrivacyShieldEnabled] = useState(true);
   const [winterEnabled, setWinterEnabled] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('picaction_theme', theme);
+  }, [theme]);
   const [activeFilter, setActiveFilter] = useState<BatchFilter>('all');
   const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -253,8 +262,8 @@ export function App() {
   });
 
   return (
-    <div className="app-shell" data-brand={STORAGE_FLAG}>
-      <WinterBackdrop enabled={winterEnabled} />
+    <div className="app-shell" data-brand={STORAGE_FLAG} data-theme={theme}>
+      <WinterBackdrop enabled={winterEnabled} theme={theme} />
       <div className="tricolor-hairline" aria-hidden="true" />
       <header className="topbar">
         <a
@@ -272,6 +281,10 @@ export function App() {
           <div>
             <div className="brand-title-row">
               <h1>PicAction AI</h1>
+              <span className="verified-brand-pill" title="Verified Secure Client-Side Application">
+                <BadgeCheck size={13} />
+                Verified
+              </span>
               <span className="india-pill">
                 <IndiaFlagIcon size={15} />
                 India
@@ -282,6 +295,28 @@ export function App() {
         </a>
 
         <div className="topbar__right">
+          <div className="theme-switcher" role="group" aria-label="Color Theme">
+            <button
+              type="button"
+              className={`theme-switcher__btn ${theme === 'dark' ? 'theme-switcher__btn--active' : ''}`}
+              onClick={() => setTheme('dark')}
+              aria-pressed={theme === 'dark'}
+              title="Switch to Dark (Black) Theme"
+            >
+              <Moon size={13} />
+              <span>Dark</span>
+            </button>
+            <button
+              type="button"
+              className={`theme-switcher__btn ${theme === 'light' ? 'theme-switcher__btn--active' : ''}`}
+              onClick={() => setTheme('light')}
+              aria-pressed={theme === 'light'}
+              title="Switch to Light (White) Theme"
+            >
+              <Sun size={13} />
+              <span>Light</span>
+            </button>
+          </div>
           <button
             type="button"
             className={`winter-toggle-btn ${winterEnabled ? 'winter-toggle-btn--on' : ''}`}
@@ -564,6 +599,24 @@ export function App() {
           <span>
             Owner: <strong>VIRAAJ YADAV</strong>
           </span>
+        </div>
+
+        <div className="copyright-verified-bar">
+          <span className="copyright-text">© 2026 PicAction AI. All Rights Reserved.</span>
+          <div className="verified-seals">
+            <span className="verified-seal">
+              <BadgeCheck size={14} />
+              Verified Safe
+            </span>
+            <span className="verified-seal">
+              <Lock size={13} />
+              100% Client-Side Secure
+            </span>
+            <span className="verified-seal">
+              <ShieldCheck size={14} />
+              Zero Data Retention
+            </span>
+          </div>
         </div>
       </footer>
 

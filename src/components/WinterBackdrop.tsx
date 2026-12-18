@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 
 interface WinterBackdropProps {
   enabled?: boolean;
+  theme?: 'dark' | 'light';
 }
 
 interface Snowflake {
@@ -30,12 +31,9 @@ interface TwinkleStar {
 
 const FLAKES_COUNT = 105;
 const STARS_COUNT = 42;
-const TINTS = [
-  '255, 255, 255',
-  '209, 250, 229',
-  '167, 243, 208',
-  '110, 231, 183',
-];
+
+const DARK_TINTS = ['255, 255, 255', '209, 250, 229', '167, 243, 208', '110, 231, 183'];
+const LIGHT_TINTS = ['16, 185, 129', '5, 150, 105', '148, 163, 184', '52, 211, 153'];
 
 function drawCrystalFlake(
   ctx: CanvasRenderingContext2D,
@@ -50,7 +48,7 @@ function drawCrystalFlake(
   ctx.translate(x, y);
   ctx.rotate(rotation);
   ctx.strokeStyle = `rgba(${tint}, ${alpha})`;
-  ctx.lineWidth = Math.max(0.8, radius * 0.22);
+  ctx.lineWidth = Math.max(0.85, radius * 0.22);
   ctx.lineCap = 'round';
 
   for (let arm = 0; arm < 6; arm++) {
@@ -58,7 +56,6 @@ function drawCrystalFlake(
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -radius);
-    // Tiny crystal branches
     ctx.moveTo(0, -radius * 0.55);
     ctx.lineTo(-radius * 0.28, -radius * 0.78);
     ctx.moveTo(0, -radius * 0.55);
@@ -68,7 +65,10 @@ function drawCrystalFlake(
   ctx.restore();
 }
 
-export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }) => {
+export const WinterBackdrop: React.FC<WinterBackdropProps> = ({
+  enabled = true,
+  theme = 'dark',
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -77,6 +77,8 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isLight = theme === 'light';
+    const tints = isLight ? LIGHT_TINTS : DARK_TINTS;
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     let width = (canvas.width = window.innerWidth);
@@ -96,8 +98,14 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
         driftAmp: 0.3 + depth * 0.7,
         driftFreq: 0.006 + Math.random() * 0.01,
         phase: Math.random() * Math.PI * 2,
-        alpha: isCrystal ? 0.45 + Math.random() * 0.4 : 0.2 + depth * 0.58,
-        tint: TINTS[Math.floor(Math.random() * TINTS.length)],
+        alpha: isLight
+          ? isCrystal
+            ? 0.28 + Math.random() * 0.22
+            : 0.14 + depth * 0.24
+          : isCrystal
+          ? 0.45 + Math.random() * 0.4
+          : 0.2 + depth * 0.58,
+        tint: tints[Math.floor(Math.random() * tints.length)],
         isCrystal,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.016,
@@ -140,11 +148,31 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
     let tick = 0;
 
     const drawAurora = (t: number) => {
-      // Soft animated green aurora ribbons at top of pure black sky
       const bands = [
-        { yBase: height * 0.06, amp: 24, speed: 0.008, color: '16, 185, 129', alpha: 0.1, spread: 170 },
-        { yBase: height * 0.11, amp: 30, speed: 0.006, color: '52, 211, 153', alpha: 0.08, spread: 195 },
-        { yBase: height * 0.08, amp: 20, speed: 0.01, color: '34, 197, 94', alpha: 0.06, spread: 145 },
+        {
+          yBase: height * 0.06,
+          amp: 24,
+          speed: 0.008,
+          color: '16, 185, 129',
+          alpha: isLight ? 0.06 : 0.1,
+          spread: 170,
+        },
+        {
+          yBase: height * 0.11,
+          amp: 30,
+          speed: 0.006,
+          color: '52, 211, 153',
+          alpha: isLight ? 0.045 : 0.08,
+          spread: 195,
+        },
+        {
+          yBase: height * 0.08,
+          amp: 20,
+          speed: 0.01,
+          color: '34, 197, 94',
+          alpha: isLight ? 0.035 : 0.06,
+          spread: 145,
+        },
       ];
 
       for (let b = 0; b < bands.length; b++) {
@@ -154,7 +182,7 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
         const grad = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, width * 0.45);
         grad.addColorStop(0, `rgba(${band.color}, ${band.alpha})`);
         grad.addColorStop(0.55, `rgba(${band.color}, ${band.alpha * 0.4})`);
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        grad.addColorStop(1, isLight ? 'rgba(255, 255, 255, 0)' : 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, Math.min(height, centerY + band.spread * 2));
       }
@@ -166,18 +194,18 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
 
       drawAurora(tick);
 
-      // Subtle twinkling winter stars
-      for (const s of stars) {
-        const twinkle = prefersReducedMotion
-          ? 0.45
-          : 0.15 + 0.55 * (0.5 + 0.5 * Math.sin(tick * s.speed + s.phase));
-        ctx.fillStyle = `rgba(167, 243, 208, ${twinkle})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.fill();
+      if (!isLight) {
+        for (const s of stars) {
+          const twinkle = prefersReducedMotion
+            ? 0.45
+            : 0.15 + 0.55 * (0.5 + 0.5 * Math.sin(tick * s.speed + s.phase));
+          ctx.fillStyle = `rgba(167, 243, 208, ${twinkle})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Snowflakes + rotating 6-arm ice crystals + pointer wind repulsion
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
 
@@ -233,7 +261,7 @@ export const WinterBackdrop: React.FC<WinterBackdropProps> = ({ enabled = true }
       window.removeEventListener('mouseleave', handleMouseLeave);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [enabled]);
+  }, [enabled, theme]);
 
   if (!enabled) return null;
 

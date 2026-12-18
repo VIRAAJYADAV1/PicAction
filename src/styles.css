@@ -28,10 +28,30 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #000000;
+  background: var(--bg-page);
   color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Light (White) Theme Variable Overrides */
+:root[data-theme='light'],
+[data-theme='light'] {
+  --bg-page: #ffffff;
+  --bg-surface: rgba(255, 255, 255, 0.82);
+  --bg-elevated: rgba(241, 245, 249, 0.92);
+  --bg-input: rgba(248, 250, 252, 0.95);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+
+  --text-primary: #09090b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --brand-primary: #059669;
+  --brand-primary-hover: #047857;
+  --shadow-card: 0 14px 36px -14px rgba(15, 23, 42, 0.14);
 }
 
 .sr-only {
@@ -148,7 +168,22 @@ body {
 .brand-title-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.verified-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
 }
 
 .india-pill {
@@ -174,8 +209,39 @@ body {
 
 .topbar__right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.theme-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.77rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.theme-switcher__btn--active {
+  background: #10b981;
+  color: #032215;
 }
 
 .winter-toggle-btn {
@@ -1723,4 +1789,144 @@ kbd {
   border-top: 1px solid var(--border-subtle);
   display: flex;
   justify-content: flex-end;
+}
+
+/* 2026 Copyright & Verified Security Seals */
+.copyright-verified-bar {
+  max-width: 1140px;
+  margin: 12px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.copyright-text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.verified-seals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verified-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #6ee7b7;
+}
+
+/* Light (White) Theme Component Contrast Polishing */
+[data-theme='light'] .topbar {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+[data-theme='light'] .india-pill,
+[data-theme='light'] .hero-banner__eyebrow,
+[data-theme='light'] .owner-credit__made {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+[data-theme='light'] .owner-credit__made {
+  background: transparent;
+}
+
+[data-theme='light'] .hero-banner__title {
+  color: #09090b;
+}
+
+[data-theme='light'] .hero-banner__title span {
+  background: linear-gradient(90deg, #047857, #10b981, #059669, #047857);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme='light'] .metric-pill strong,
+[data-theme='light'] .trust-card__icon,
+[data-theme='light'] .legal-clause h4,
+[data-theme='light'] .legal-link-btn,
+[data-theme='light'] .verified-seal,
+[data-theme='light'] .verified-brand-pill,
+[data-theme='light'] .local-badge,
+[data-theme='light'] .shield-toggle-btn--on,
+[data-theme='light'] .winter-toggle-btn--on,
+[data-theme='light'] .owner-credit strong,
+[data-theme='light'] .btn--accent,
+[data-theme='light'] .shield-pill--active,
+[data-theme='light'] .privacy-banner__title,
+[data-theme='light'] .scam-panel--safe {
+  color: #047857;
+}
+
+[data-theme='light'] .metric-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(16, 185, 129, 0.28);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .dropzone {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(5, 150, 105, 0.45);
+  box-shadow: 0 20px 48px -24px rgba(16, 185, 129, 0.25);
+}
+
+[data-theme='light'] .trust-section {
+  background: rgba(248, 250, 252, 0.85);
+}
+
+[data-theme='light'] .support-footer {
+  background: rgba(248, 250, 252, 0.9);
+}
+
+[data-theme='light'] .support-modal,
+[data-theme='light'] .legal-modal,
+[data-theme='light'] .lightbox-panel {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+[data-theme='light'] .code-fix-panel,
+[data-theme='light'] .raw-ocr-box {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+[data-theme='light'] .code-fix-editor {
+  color: #f8fafc;
+}
+
+[data-theme='light'] .scam-panel--high_risk {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+[data-theme='light'] .scam-panel--caution {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+[data-theme='light'] .wa-panel__title {
+  color: #15803d;
+}
+
+[data-theme='light'] .trust-pill {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
 }
