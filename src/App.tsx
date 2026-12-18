@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BadgeCheck, Check, Copy, Cpu, ExternalLink, Eye, FileCheck2, Headphones, Lock, Mail, MessageCircle, Moon, Scale, ShieldAlert, ShieldCheck, Snowflake, Sun, X, Zap } from 'lucide-react';
+import { BadgeCheck, Check, Cookie, Copy, Cpu, ExternalLink, Eye, FileCheck2, Headphones, Lock, Mail, MessageCircle, Moon, Scale, Settings2, ShieldAlert, ShieldCheck, Snowflake, Sun, X, Zap } from 'lucide-react';
 import type { ExtractedData, PicItem, ScreenshotCategory } from './types';
 import { extractByCategory } from './engine/classifier';
 import { processPicActionClientSide } from './engine/ocr';
@@ -48,7 +48,52 @@ export function App() {
   const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null);
+  const [cookieConsent, setCookieConsent] = useState<{
+    essential: boolean;
+    preferences: boolean;
+    analytics: boolean;
+    status: 'accepted_all' | 'essential_only' | 'custom';
+  } | null>(() => {
+    try {
+      const raw = localStorage.getItem('picaction_cookie_consent');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [cookieBannerOpen, setCookieBannerOpen] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem('picaction_cookie_consent');
+    } catch {
+      return true;
+    }
+  });
+  const [cookieCustomizing, setCookieCustomizing] = useState(false);
+  const [cookiePrefDraft, setCookiePrefDraft] = useState<boolean>(
+    cookieConsent?.preferences ?? true
+  );
+  const [cookieAnalyticsDraft, setCookieAnalyticsDraft] = useState<boolean>(
+    cookieConsent?.analytics ?? false
+  );
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const saveCookieChoice = (
+    status: 'accepted_all' | 'essential_only' | 'custom',
+    preferences: boolean,
+    analytics: boolean
+  ) => {
+    const next = { essential: true, preferences, analytics, status, updatedAt: Date.now() };
+    setCookieConsent(next);
+    setCookiePrefDraft(preferences);
+    setCookieAnalyticsDraft(analytics);
+    try {
+      localStorage.setItem('picaction_cookie_consent', JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+    setCookieBannerOpen(false);
+    setCookieCustomizing(false);
+  };
   const [pasteToast, setPasteToast] = useState<string | null>(null);
 
   const SUPPORT_WHATSAPP_WA = '916389088741';
@@ -584,6 +629,18 @@ export function App() {
               <FileCheck2 size={13} />
               Privacy Policy
             </button>
+            <span className="owner-credit__sep">•</span>
+            <button
+              type="button"
+              className="legal-link-btn"
+              onClick={() => {
+                setCookieCustomizing(false);
+                setCookieBannerOpen(true);
+              }}
+            >
+              <Cookie size={13} />
+              Cookie Settings
+            </button>
           </div>
           <p className="legal-bar__note">
             100% client-side processing — screenshots never leave your device. Verify payment recipients before transacting.
@@ -805,6 +862,104 @@ export function App() {
             </div>
           </div>
         </div>
+      )}
+
+      {cookieBannerOpen && (
+        <aside
+          className="cookie-banner"
+          role="region"
+          aria-label="Cookie Consent"
+        >
+          <div className="cookie-banner__main">
+            <div className="cookie-banner__icon">
+              <Cookie size={20} />
+            </div>
+            <div className="cookie-banner__copy">
+              <strong>We Respect Your Privacy &amp; Cookie Choices</strong>
+              <p>
+                PicAction AI runs 100% locally in your browser. We use essential storage to keep your Dark/Light theme and Privacy Shield settings—never to track or upload your screenshots.{' '}
+                <button
+                  type="button"
+                  className="cookie-inline-link"
+                  onClick={() => setLegalModal('privacy')}
+                >
+                  Read Privacy Policy
+                </button>
+              </p>
+            </div>
+          </div>
+
+          {cookieCustomizing && (
+            <div className="cookie-customize-panel">
+              <label className="cookie-option">
+                <div>
+                  <strong>Strictly Necessary Storage</strong>
+                  <span>Required for core client-side OCR &amp; security shields.</span>
+                </div>
+                <input type="checkbox" checked disabled />
+              </label>
+              <label className="cookie-option">
+                <div>
+                  <strong>Theme &amp; UI Preferences</strong>
+                  <span>Remembers your Dark/Light theme &amp; Winter animation choice.</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={cookiePrefDraft}
+                  onChange={(e) => setCookiePrefDraft(e.target.checked)}
+                />
+              </label>
+              <label className="cookie-option">
+                <div>
+                  <strong>Local Performance Diagnostics</strong>
+                  <span>Helps measure local OCR speed in browser memory only.</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={cookieAnalyticsDraft}
+                  onChange={(e) => setCookieAnalyticsDraft(e.target.checked)}
+                />
+              </label>
+            </div>
+          )}
+
+          <div className="cookie-banner__actions">
+            {cookieCustomizing ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => saveCookieChoice('custom', cookiePrefDraft, cookieAnalyticsDraft)}
+              >
+                <Check size={14} />
+                Save Preferences
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setCookieCustomizing(true)}
+              >
+                <Settings2 size={14} />
+                Customize
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => saveCookieChoice('essential_only', false, false)}
+            >
+              Essential Only
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => saveCookieChoice('accepted_all', true, true)}
+            >
+              <Check size={14} />
+              Accept All Cookies
+            </button>
+          </div>
+        </aside>
       )}
     </div>
   );
